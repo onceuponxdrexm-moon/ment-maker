@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7532a8">
+<title>내 멘트메이커</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{--bg:#fff;--ink:#000;--mut:#6b6b6b;--dim:#8f8f8f;--line:#d9d9d9;--pill:#efefef;--soft:#5c5c5c}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mut:#9a9a9a;--dim:#6f6f6f;--line:#333;--pill:#222;--soft:#bdbdbd}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,Pretendard,sans-serif;letter-spacing:-.01em}
+[hidden]{display:none!important}
+main{max-width:620px;margin:0 auto;padding:16px 16px 96px}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:48px}
+.pill{background:var(--pill);border-radius:999px;padding:9px 16px;font-size:.8rem;text-align:center}
+.pill.dark{background:var(--ink);color:var(--bg);font-weight:600}
+.big{display:flex;flex-direction:column;align-items:flex-start;margin:24px 0 56px}
+.big button{transition:color .3s ease;font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.08;font-weight:600;letter-spacing:-.035em;color:var(--dim)}
+.big button[aria-pressed=true]{color:var(--ink)}
+.lab{display:block;font-size:1.15rem;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:0 0 8px}
+.blk{margin-bottom:28px}
+input,textarea{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0}
+textarea{border:1px solid var(--line);padding:8px;min-height:110px;resize:vertical}
+.tabs{display:flex;flex-wrap:wrap;gap:6px 18px}
+.tabs button{color:var(--mut);transition:color .25s ease}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.item{display:flex;align-items:baseline;gap:8px;font-size:clamp(1.6rem,7.4vw,2.4rem);line-height:1.15;font-weight:600;letter-spacing:-.03em;padding:2px 0}
+.item .dec{width:28px;flex:none;font-size:.9rem;font-weight:500;color:var(--mut);visibility:hidden}
+.item.on .dec{visibility:visible}
+.item .nm{flex:1;color:var(--dim);transition:color .25s ease}
+.item.on .nm{color:var(--ink)}
+.item sup{font-size:.4em;margin-left:4px;color:var(--mut);font-weight:500}
+.item .pr{color:var(--dim)}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 0;font-size:.85rem}
+.opts label{display:flex;gap:1.15em;align-items:center}
+.opts input{width:auto;margin:0;accent-color:var(--ink)}
+pre{white-space:pre-wrap;word-break:break-word;margin:0 0 4px;font:inherit;font-size:.95rem;min-height:72px;border-top:1px solid var(--line);padding-top:12px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin:20px 0}
+.total b{font-size:clamp(2rem,10vw,3rem);letter-spacing:-.04em;font-weight:600}
+.row{display:flex;gap:8px}.row .pill{flex:1}
+#settings{border-bottom:1px solid var(--line);padding-bottom:28px;margin:0 0 24px}
+.erow{display:grid;grid-template-columns:1fr 112px 32px;gap:10px;margin-bottom:14px}
+.gedit{border-top:1px solid var(--line);padding-top:14px;margin-bottom:24px}
+.gedit .top2{display:grid;grid-template-columns:1fr 32px;gap:10px;margin-bottom:10px}
+.gedit textarea{min-height:60px}
+#settings .blk{margin-bottom:48px}
+#settings .lab{margin-bottom:16px}
+#edit,#gedit{margin-bottom:24px}
+#settings .erow input,#settings .top2 input{font-size:1rem;font-weight:700}
+#settings textarea,#settings #acc,#settings #fR,#settings #fN{font-size:.85rem;line-height:1.6;color:var(--soft)}
+#settings .link{font-size:.9rem;font-weight:600}
+#settings input,#settings textarea{border:1px solid var(--line);padding:11px 14px}
+#settings .note{margin-top:12px}
+.x{text-align:center;color:var(--mut)}
+.link{text-decoration:underline;text-underline-offset:3px}
+.note{font-size:.78rem;color:var(--mut)}
+.fold{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),opacity .3s ease}
+.fold.off{grid-template-rows:0fr;opacity:0}
+.fold>.in{min-height:0;overflow:hidden;padding:4px;margin:-4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast,.fold,.big button,.tabs button,.item .nm{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><span>멘트메이커</span><button class="pill" id="menu" aria-expanded="false" aria-controls="settings">설정 +</button></header>
+
+<div class="fold off" id="setFold" inert><div class="in"><section id="settings">
+  <div class="blk">
+    <span class="lab">작업 항목 (이름 / 가격)</span>
+    <div id="edit"></div>
+    <button class="link" id="add">항목 추가</button>
+  </div>
+  <div class="blk">
+    <span class="lab">인사 멘트 (이름 / 내용)</span>
+    <div id="gedit"></div>
+    <button class="link" id="gadd">인사 멘트 추가</button>
+  </div>
+  <div class="blk"><label class="lab" for="acc">계좌 정보 ({계좌})</label><input id="acc"></div>
+  <div class="blk"><label class="lab" for="fR">예약 진행 문구 ({진행})</label><input id="fR"></div>
+  <div class="blk"><label class="lab" for="fN">바로 진행 문구 ({진행})</label><input id="fN"></div>
+  <div class="blk"><label class="lab" for="tPay">결제 요청 멘트 틀</label><textarea id="tPay"></textarea></div>
+  <div class="blk"><label class="lab" for="tSend">작업물 전달 멘트 틀</label><textarea id="tSend"></textarea>
+    <p class="note">쓸 수 있는 자리표시: {인사} {닉네임} {항목목록} {합계} {계좌} {진행}</p></div>
+  <div class="row">
+    <button class="pill" id="exp">백업 받기</button>
+    <button class="pill" id="imp">불러오기</button>
+    <button class="pill" id="rst">기본값으로</button>
+  </div>
+  <input type="file" id="file" accept="application/json" hidden>
+</section>
+</div></div>
+
+<nav class="big" id="modeSeg" aria-label="멘트 종류">
+  <button data-m="pay" aria-pressed="true">결제 요청</button>
+  <button data-m="send" aria-pressed="false">작업물 전달</button>
+</nav>
+
+<div class="blk"><label class="lab" for="nick">닉네임</label><input id="nick" placeholder="고객 닉네임" autocomplete="off"></div>
+
+<div class="blk"><span class="lab">인사 멘트</span><div class="tabs" id="greetSeg"></div></div>
+
+<div class="fold" id="payFold"><div class="in">
+<div id="payOnly">
+  <div class="blk"><span class="lab">진행 방식</span>
+    <div class="tabs" id="flowSeg">
+      <button data-f="reserve" aria-pressed="true">예약 진행</button>
+      <button data-f="now" aria-pressed="false">바로 진행</button>
+    </div>
+  </div>
+  <div id="items"></div>
+  <div class="opts">
+    <label><input type="checkbox" id="oRec" checked>영수증 보기</label>
+    <label><input type="checkbox" id="oSum" checked>합계 줄 넣기</label>
+  </div>
+</div>
+
+<div class="total" id="totalRow"><span class="lab" style="margin:0">합계</span><b id="total">0원</b></div>
+</div></div>
+
+<span class="lab" style="margin-top:36px">미리보기</span>
+<pre id="out" aria-live="polite"></pre>
+<div class="row" style="margin-top:16px">
+  <button class="pill dark" id="copy">멘트 복사하기</button>
+  <button class="pill" id="clear">선택 초기화</button>
+</div>
+
+<p class="note" style="margin-top:40px">설정은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KEY='mentmaker.v1';
+const DEF={
+  items:[{n:'기본 작업',p:30000},{n:'배경 추가',p:10000},{n:'급행',p:5000}],
+  greets:[{n:'기본',t:'안녕하세요, {닉네임}님!'},{n:'감사',t:'{닉네임}님, 의뢰해 주셔서 감사합니다!'},{n:'전달',t:'{닉네임}님, 작업물 전달드립니다!'}],
+  account:'은행 000-0000-0000 (예금주)',
+  flowR:'예약 확정 후 순서대로 작업을 시작합니다.',
+  flowN:'입금 확인 후 바로 작업을 시작합니다.',
+  pay:'{인사}\n결제 요청드립니다.\n\n{항목목록}\n\n계좌: {계좌}\n{진행}',
+  send:'{인사}\n마음에 드셨으면 좋겠어요.\n수정이나 문의는 편하게 말씀해 주세요.'
+};
+const $=id=>document.getElementById(id);
+let S=load(),sel={},mode='pay',flow='reserve',gi=0;
+function load(){try{return Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return structuredClone(DEF)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const won=n=>n.toLocaleString('ko-KR')+'원';
+
+function renderItems(){
+  $('items').innerHTML='';
+  S.items.forEach((it,i)=>{
+    const q=sel[i]||0,d=document.createElement('div');d.className='item'+(q?' on':'');
+    d.innerHTML=`<button class="dec" aria-label="줄이기">−</button><button class="nm"><span></span><sup></sup></button><span class="pr"></span>`;
+    const [m,n]=d.querySelectorAll('button');
+    n.querySelector('span').textContent=it.n;
+    n.querySelector('sup').textContent=q>1?'×'+q:'';
+    d.querySelector('.pr').textContent=won(it.p);
+    m.onclick=()=>{sel[i]=Math.max(0,q-1);renderItems();update()};
+    n.onclick=()=>{sel[i]=q+1;renderItems();update()};
+    $('items').append(d);
+  });
+}
+function renderGreets(){
+  const box=$('greetSeg');box.innerHTML='';
+  if(gi>=S.greets.length)gi=S.greets.length?0:-1;
+  [...S.greets.map((g,i)=>[i,g.n]),[-1,'인사 없음']].forEach(([i,n])=>{
+    const b=document.createElement('button');b.textContent=n||'(이름 없음)';
+    b.setAttribute('aria-pressed',i===gi);
+    b.onclick=()=>{gi=i;renderGreets();update()};
+    box.append(b);
+  });
+}
+function renderGEdit(){
+  $('gedit').innerHTML='';
+  S.greets.forEach((g,i)=>{
+    const d=document.createElement('div');d.className='gedit';
+    d.innerHTML=`<div class="top2"><input aria-label="인사 멘트 이름"><button class="x" aria-label="삭제">✕</button></div><textarea aria-label="인사 멘트 내용"></textarea>`;
+    const [a,x]=d.querySelector('.top2').children,t=d.querySelector('textarea');
+    a.value=g.n;t.value=g.t;
+    a.oninput=()=>{g.n=a.value;save();renderGreets()};
+    t.oninput=()=>{g.t=t.value;save();update()};
+    x.onclick=()=>{S.greets.splice(i,1);save();renderGEdit();renderGreets();update()};
+    $('gedit').append(d);
+  });
+}
+function renderEdit(){
+  $('edit').innerHTML='';
+  S.items.forEach((it,i)=>{
+    const r=document.createElement('div');r.className='erow';
+    r.innerHTML=`<input aria-label="항목 이름"><input type="number" min="0" step="1000" aria-label="가격"><button class="x" aria-label="삭제">✕</button>`;
+    const [a,b,x]=r.children;a.value=it.n;b.value=it.p;
+    a.oninput=()=>{it.n=a.value;save();renderItems();update()};
+    b.oninput=()=>{it.p=Math.max(0,+b.value||0);save();renderItems();update()};
+    x.onclick=()=>{S.items.splice(i,1);sel={};save();renderEdit();renderItems();update()};
+    $('edit').append(r);
+  });
+}
+function build(){
+  const nick=$('nick').value.trim()||'고객';
+  const rows=Object.entries(sel).filter(([i,q])=>q>0&&S.items[i]).map(([i,q])=>({...S.items[i],q}));
+  const total=rows.reduce((a,r)=>a+r.p*r.q,0);
+  const nm=r=>r.n+(r.q>1?` x${r.q}`:'');
+  let list=$('oRec').checked?rows.map(r=>`- ${nm(r)} : ${won(r.p*r.q)}`):(rows.length?[rows.map(nm).join(', ')]:[]);
+  if($('oSum').checked&&rows.length)list.push(`합계 ${won(total)}`);
+  const vars={'{인사}':gi>=0&&S.greets[gi]?S.greets[gi].t:'','{닉네임}':nick,'{항목목록}':list.join('\n'),'{합계}':won(total),'{계좌}':S.account,'{진행}':flow==='reserve'?S.flowR:S.flowN};
+  let t=mode==='pay'?S.pay:S.send;
+  for(const k in vars)t=t.split(k).join(vars[k]);
+  return{text:t.replace(/\n{3,}/g,'\n\n').trim(),total};
+}
+function update(){
+  const r=build();$('out').textContent=r.text;$('total').textContent=won(r.total);
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1500)}
+function seg(id,attr,fn){
+  $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    fn(b.dataset[attr]);update();
+  });
+}
+seg('modeSeg','m',v=>{
+  mode=v;const off=v!=='pay';
+  $('payFold').classList.toggle('off',off);$('payFold').inert=off;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('out').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+});
+seg('flowSeg','f',v=>{flow=v});
+['nick','oRec','oSum'].forEach(id=>$(id).oninput=update);
+
+$('copy').onclick=async()=>{
+  const t=build().text;
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();
+  }
+  toast('복사 완료!');
+};
+$('clear').onclick=()=>{sel={};renderItems();update()};
+$('gadd').onclick=()=>{S.greets.push({n:'새 인사',t:'안녕하세요, {닉네임}님!'});save();renderGEdit();renderGreets()};
+$('add').onclick=()=>{S.items.push({n:'새 항목',p:0});save();renderEdit();renderItems()};
+
+const bind=[['acc','account'],['fR','flowR'],['fN','flowN'],['tPay','pay'],['tSend','send']];
+function fillSettings(){bind.forEach(([id,k])=>$(id).value=S[k])}
+bind.forEach(([id,k])=>$(id).oninput=()=>{S[k]=$(id).value;save();update()});
+
+$('exp').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
+  a.download='ment-maker-backup.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!Array.isArray(d.items))throw 0;
+    S=Object.assign(structuredClone(DEF),d);save();sel={};init();toast('불러왔어요');
+  }catch(err){toast('백업 파일을 읽을 수 없어요')}
+  e.target.value='';
+};
+let armed=false;
+$('rst').onclick=()=>{
+  if(!armed){armed=true;$('rst').textContent='정말 초기화';setTimeout(()=>{armed=false;$('rst').textContent='기본값으로'},3000);return}
+  S=structuredClone(DEF);save();sel={};armed=false;$('rst').textContent='기본값으로';init();toast('기본값으로 되돌렸어요');
+};
+$('menu').onclick=()=>{const o=$('setFold').classList.contains('off');$('setFold').classList.toggle('off',!o);$('setFold').inert=!o;$('menu').setAttribute('aria-expanded',o);$('menu').textContent=o?'닫기 −':'설정 +'};
+function init(){fillSettings();renderGEdit();renderGreets();renderEdit();renderItems();update()}
+init();
+</script>
+</body>
+</html>
