@@ -7,11 +7,14 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>Ment-Maker</title>
+<script>try{var t=localStorage.getItem('mentmaker.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
 :root{--bg:#fff;--ink:#000;--mut:#6b6b6b;--dim:#8f8f8f;--line:#d9d9d9;--pill:#efefef;--soft:#5c5c5c;--box:#f1f1f1;--boxink:#333;--fld:#f1f1f1;--memo:#b4b4b4}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mut:#9a9a9a;--dim:#6f6f6f;--line:#333;--pill:#222;--soft:#bdbdbd;--box:#1b1b1b;--boxink:#dcdcdc;--fld:#222;--memo:#666}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--ink:#fff;--mut:#9a9a9a;--dim:#6f6f6f;--line:#333;--pill:#222;--soft:#bdbdbd;--box:#1b1b1b;--boxink:#dcdcdc;--fld:#222;--memo:#666}}
+:root[data-theme=dark]{--bg:#000;--ink:#fff;--mut:#9a9a9a;--dim:#6f6f6f;--line:#333;--pill:#222;--soft:#bdbdbd;--box:#1b1b1b;--boxink:#dcdcdc;--fld:#222;--memo:#666;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,Pretendard,sans-serif;letter-spacing:-.01em}
@@ -23,6 +26,7 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 input[type=number]{-moz-appearance:textfield}
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;margin-bottom:48px}
+.hbtns{display:flex;gap:8px}
 .pill{background:var(--pill);border-radius:999px;padding:9px 16px;font-size:.8rem;text-align:center}
 .pill.dark{background:var(--ink);color:var(--bg);font-weight:600}
 .big{display:flex;flex-direction:column;align-items:flex-start;margin:24px 0 56px}
@@ -68,6 +72,8 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0 0 4px;font:inherit;font-
 .tmbtns{margin-top:12px}
 #settings{padding-bottom:40px}
 .stitle{font-size:clamp(1.9rem,9vw,2.8rem);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:24px 0 48px}
+#sTitle{margin-bottom:24px}
+#sSeg{font-size:1.15rem;margin-bottom:48px}
 .foot{display:flex;gap:20px;flex-wrap:wrap;margin-top:56px;font-size:.85rem}
 .foot button{color:var(--mut)}
 #settings .blk{margin-bottom:48px}
@@ -112,7 +118,7 @@ small.memo:empty{display:none}
 </head>
 <body>
 <main>
-<header class="top"><span>Ment-Maker</span><button class="pill" id="menu" aria-expanded="false">설정 +</button></header>
+<header class="top"><span>Ment-Maker</span><div class="hbtns"><button class="pill" id="themeBtn"></button><button class="pill" id="menu" aria-expanded="false">설정 +</button></div></header>
 
 <div id="home">
 <nav class="big" id="modeSeg" aria-label="멘트 종류">
@@ -160,14 +166,15 @@ small.memo:empty{display:none}
 <div class="foot">
   <button class="link" id="exp">백업 받기</button>
   <button class="link" id="imp">불러오기</button>
-  <button class="link" id="rst">기본값</button>
+  <button class="link" id="rst">기본값으로</button>
 </div>
 <input type="file" id="file" accept="application/json" hidden>
 <p class="note" style="margin-top:20px">설정은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
 </div>
 
 <section id="settings" hidden>
-  <h2 class="stitle" id="sTitle"></h2>
+  <h2 class="stitle" id="sTitle">설정</h2>
+  <div class="tabs" id="sSeg" role="group" aria-label="설정 종류"></div>
 
   <div class="spage" data-m="pay" hidden>
     <div class="blk">
@@ -176,9 +183,9 @@ small.memo:empty{display:none}
       <button class="addbtn" id="tadd">+ 탭 추가</button>
     </div>
     <div class="blk">
-      <span class="lab">할인 / 추가금 항목 (이름 · 최종 금액 기준 %)</span>
+      <span class="lab">할인 / 추가 항목 (이름 · 최종 금액 기준 %)</span>
       <div id="aedit"></div>
-      <button class="addbtn" id="aadd">+ 할인/추가금 항목 추가</button>
+      <button class="addbtn" id="aadd">+ 할인/추가 항목 추가</button>
       <p class="note">작업 항목 합계에 퍼센트로 적용돼요. − 는 할인, + 는 추가 요금이에요.</p>
     </div>
     <div class="blk">
@@ -339,7 +346,8 @@ function tmEditor(k,id){
 }
 const EP=tmEditor('pays',{tabs:'tmEdit',name:'tmName',text:'tPay',add:'tmAdd',del:'tmDel'});
 const ES=tmEditor('sends',{tabs:'tmEditS',name:'tmNameS',text:'tSend',add:'tmAddS',del:'tmDelS'});
-const TABS=[TG,TF,TS,TW,TM,EP.T,ES.T];
+const TSM=tabs('sSeg',()=>mode==='pay'?0:1,()=>{},d=>switchSet(d));
+const TABS=[TG,TF,TS,TW,TM,EP.T,ES.T,TSM];
 const G=()=>mode==='pay'?S.payGreets:S.sendGreets;
 const SG=()=>{
   const L=G();if(gi[mode]>L.length)gi[mode]=0;
@@ -607,13 +615,21 @@ $('rst').onclick=()=>{
   if(!armed){armed=true;$('rst').textContent='정말 초기화';setTimeout(()=>{armed=false;$('rst').textContent='기본값으로'},3000);return}
   S=norm();save();sel={};asel={};ct=0;armed=false;$('rst').textContent='기본값으로';init();toast('기본값으로 되돌렸어요');
 };
+function spage(){
+  document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.m!==mode);
+  $('sSeg').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',(i===0)===(mode==='pay')));
+}
+function switchSet(d){
+  const m=d>0?'send':'pay';if(m===mode)return;
+  setMode(m);spage();
+  try{history.replaceState(null,'','#'+m+'-settings')}catch(e){}
+  [EP.T,ES.T].forEach(a=>a.move(false));
+  slide(document.querySelector('.spage:not([hidden])'),d);
+}
 function show(v){
   const was=view,st=v==='settings';view=v;
   $('home').hidden=st;$('settings').hidden=!st;
-  if(st){
-    document.querySelectorAll('.spage').forEach(p=>p.hidden=p.dataset.m!==mode);
-    $('sTitle').textContent=(mode==='pay'?'결제 요청':'작업물 전달')+' - 설정';
-  }
+  if(st)spage();
   $('menu').textContent=st?'닫기 −':'설정 +';$('menu').setAttribute('aria-expanded',st);
   if(was!==v){
     scrollTo(0,0);
@@ -628,9 +644,27 @@ function route(){
 $('menu').onclick=()=>{location.hash=view==='home'?mode+'-settings':''};
 addEventListener('hashchange',route);
 
+const dm=matchMedia('(prefers-color-scheme: dark)');
+const curTheme=()=>document.documentElement.dataset.theme||(dm.matches?'dark':'light');
+function paintTheme(){
+  const t=curTheme(),b=$('themeBtn');
+  b.textContent=t==='dark'?'라이트 모드':'다크 모드';
+  b.setAttribute('aria-label',t==='dark'?'라이트 모드로 전환':'다크 모드로 전환');
+  if(document.documentElement.dataset.theme)document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content=t==='dark'?'#000000':'#ffffff');
+}
+$('themeBtn').onclick=()=>{
+  const t=curTheme()==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem('mentmaker.theme',t)}catch(e){}
+  paintTheme();
+};
+if(dm.addEventListener)dm.addEventListener('change',paintTheme);
+paintTheme();
+
 function init(){
   gi={pay:0,send:0};fi=0;fs=0;cur.pays=0;cur.sends=0;EP.reset();ES.reset();
   fillSettings();EP.fill();ES.fill();renderGEdit();renderTEdit();renderAEdit();renderTabs();renderItems();renderAdjs();renderTm();
+  TSM.render([{n:'결제 요청'},{n:'작업물 전달'}]);
   SG();SF();SS();
   update();
 }
