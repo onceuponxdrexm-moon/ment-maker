@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
-:root{--bg:#fff;--ink:#000;--mut:#6b6b6b;--dim:#8f8f8f;--line:#d9d9d9;--pill:#efefef;--soft:#5c5c5c;--box:#f1f1f1;--boxink:#333;--fld:#f1f1f1}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mut:#9a9a9a;--dim:#6f6f6f;--line:#333;--pill:#222;--soft:#bdbdbd;--box:#1b1b1b;--boxink:#dcdcdc;--fld:#222}}
+:root{--bg:#fff;--ink:#000;--mut:#6b6b6b;--dim:#8f8f8f;--line:#d9d9d9;--pill:#efefef;--soft:#5c5c5c;--box:#f1f1f1;--boxink:#333;--fld:#f1f1f1;--memo:#b4b4b4}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mut:#9a9a9a;--dim:#6f6f6f;--line:#333;--pill:#222;--soft:#bdbdbd;--box:#1b1b1b;--boxink:#dcdcdc;--fld:#222;--memo:#666}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,Pretendard,sans-serif;letter-spacing:-.01em}
@@ -59,6 +59,13 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0 0 4px;font:inherit;font-
 .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin:20px 0}
 .total b{font-size:clamp(2rem,10vw,3rem);letter-spacing:-.04em;font-weight:600}
 .row{display:flex;gap:8px}.row .pill{flex:1}
+.row .addbtn{flex:1}
+.tgl{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:1.15rem;font-weight:700;letter-spacing:-.02em}
+.advin{padding-top:32px}
+#settings .advin .blk:last-child{margin-bottom:0}
+.tmedit{margin-bottom:16px}
+.tmname{margin-bottom:8px}
+.tmbtns{margin-top:12px}
 #settings{padding-bottom:40px}
 .stitle{font-size:clamp(1.9rem,9vw,2.8rem);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:24px 0 48px}
 .foot{display:flex;gap:20px;flex-wrap:wrap;margin-top:56px;font-size:.85rem}
@@ -76,7 +83,7 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0 0 4px;font:inherit;font-
 .card .body{min-width:0}
 .hd{width:16px;height:27px;margin:8px 0 0 3px;padding:0;cursor:grab;touch-action:none;background:radial-gradient(circle,var(--mut) 1.4px,transparent 1.8px) 0 0/8px 9px}
 #settings .f{font-size:1rem;font-weight:700}
-#settings .memo{display:block;font-size:.8rem;font-weight:400;background:transparent;border:0;border-bottom:1px dotted var(--line);padding:8px 2px;margin-top:4px;color:var(--soft)}
+#settings .memo{display:block;font-size:.8rem;font-weight:400;background:transparent;border:0;border-bottom:1px dotted var(--line);padding:10px 14px;margin-top:4px;color:var(--soft)}
 #settings textarea.ta{min-height:72px;margin-top:8px}
 .prc{display:flex;align-items:center;gap:8px;margin-top:10px}
 .prc>span{font-size:.9rem;color:var(--mut)}
@@ -88,9 +95,10 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0 0 4px;font:inherit;font-
 .tgrp:first-child{border-top:0;padding-top:0}
 .thead{display:grid;grid-template-columns:22px 1fr 28px;gap:10px;align-items:center;margin-bottom:14px}
 .thead .hd{margin:0 0 0 3px}
+#settings .thead .tn{background:transparent;border-bottom:1px solid var(--line);padding:12px 2px}
 .addbtn{border:1px solid var(--line);background:var(--bg);padding:10px 16px;font-size:.9rem;font-weight:600;text-align:center}
 .hint{margin:12px 0 0;font-size:.85rem;line-height:1.55;color:var(--soft);white-space:pre-wrap}
-.item .memo,.arow .memo{display:block;font-size:.8rem;font-weight:400;letter-spacing:0;line-height:1.35;color:var(--mut)}
+.item .memo,.arow .memo{display:block;font-size:.8rem;font-weight:400;letter-spacing:0;line-height:1.35;color:var(--memo)}
 small.memo:empty{display:none}
 .link{text-decoration:underline;text-underline-offset:3px}
 .note{font-size:.78rem;color:var(--mut)}
@@ -141,6 +149,7 @@ small.memo:empty{display:none}
 <div class="total" id="totalRow"><span class="lab" style="margin:0">합계</span><b id="total">0원</b></div>
 </div></div>
 
+<div class="blk" id="tmWrap" style="margin-top:36px" hidden><span class="lab">멘트 틀</span><div class="tabs" id="tmSeg"></div></div>
 <span class="lab" style="margin-top:36px;font-size:1.5rem;margin-bottom:12px">미리보기</span>
 <pre id="out" aria-live="polite"></pre>
 <div class="row" style="margin-top:16px">
@@ -167,9 +176,9 @@ small.memo:empty{display:none}
       <button class="addbtn" id="tadd">+ 탭 추가</button>
     </div>
     <div class="blk">
-      <span class="lab">할인 / 추가 항목 (이름 · 최종 금액 기준 %)</span>
+      <span class="lab">할인 / 추가금 항목 (이름 · 최종 금액 기준 %)</span>
       <div id="aedit"></div>
-      <button class="addbtn" id="aadd">+ 할인/추가 항목 추가</button>
+      <button class="addbtn" id="aadd">+ 할인/추가금 항목 추가</button>
       <p class="note">작업 항목 합계에 퍼센트로 적용돼요. − 는 할인, + 는 추가 요금이에요.</p>
     </div>
     <div class="blk">
@@ -177,22 +186,35 @@ small.memo:empty{display:none}
       <div id="pgedit"></div>
       <button class="addbtn" id="pgadd">+ 인사 멘트 추가</button>
     </div>
-    <div class="blk"><label class="lab" for="acc">계좌 정보 ({계좌})</label><input id="acc"></div>
-    <div class="blk"><label class="lab" for="fR">예약 진행 문구 ({진행})</label><input id="fR"></div>
-    <div class="blk"><label class="lab" for="fN">바로 진행 문구 ({진행})</label><input id="fN"></div>
-    <div class="blk"><label class="lab" for="tPay">결제 요청 멘트 틀</label><textarea id="tPay"></textarea>
-      <p class="note">쓸 수 있는 자리표시: {인사} {닉네임} {항목목록} {합계} {계좌} {진행}</p></div>
+    <div class="blk">
+      <button class="tgl" id="advBtn" aria-expanded="false" aria-controls="advFold"><span>계좌 정보 / 진행 문구 / 멘트 틀</span><span id="advMk" aria-hidden="true">+</span></button>
+      <div class="fold off" id="advFold" inert><div class="in"><div class="advin">
+        <div class="blk"><label class="lab" for="acc">계좌 정보</label><input id="acc"></div>
+        <div class="blk"><label class="lab" for="fR">예약 진행 문구</label><input id="fR"></div>
+        <div class="blk"><label class="lab" for="fN">바로 진행 문구</label><input id="fN"></div>
+        <div class="blk"><span class="lab">결제 요청 멘트 틀</span>
+          <div class="tabs tmedit" id="tmEdit"></div>
+          <input class="f tmname" id="tmName" aria-label="틀 이름" placeholder="틀 이름">
+          <textarea id="tPay" aria-label="멘트 틀 내용"></textarea>
+          <div class="row tmbtns"><button class="addbtn" id="tmAdd">+ 틀 추가</button><button class="addbtn" id="tmDel">이 틀 삭제</button></div>
+          <p class="note">쓸 수 있는 자리표시: {인사} {닉네임} {항목목록} {합계} {계좌} {진행}</p></div>
+      </div></div></div>
+    </div>
   </div>
 
   <div class="spage" data-m="send" hidden>
     <div class="blk">
-      <span class="lab">컨펌 및 전달 멘트 (이름 / 내용)</span>
+      <span class="lab">컨펌 및 전달 멘트</span>
       <div id="sgedit"></div>
       <button class="addbtn" id="sgadd">+ 컨펌 및 전달 멘트 추가</button>
     </div>
-    <div class="blk"><label class="lab" for="fM">중간 확인 문구 ({진행})</label><input id="fM"></div>
-    <div class="blk"><label class="lab" for="fF">최종 확인 문구 ({진행})</label><input id="fF"></div>
-    <div class="blk"><label class="lab" for="tSend">작업물 전달 멘트 틀</label><textarea id="tSend"></textarea>
+    <div class="blk"><label class="lab" for="fM">중간 확인 문구</label><input id="fM"></div>
+    <div class="blk"><label class="lab" for="fF">최종 확인 문구</label><input id="fF"></div>
+    <div class="blk"><span class="lab">작업물 전달 멘트 틀</span>
+      <div class="tabs tmedit" id="tmEditS"></div>
+      <input class="f tmname" id="tmNameS" aria-label="틀 이름" placeholder="틀 이름">
+      <textarea id="tSend" aria-label="멘트 틀 내용"></textarea>
+      <div class="row tmbtns"><button class="addbtn" id="tmAddS">+ 틀 추가</button><button class="addbtn" id="tmDelS">이 틀 삭제</button></div>
       <p class="note">쓸 수 있는 자리표시: {인사} {닉네임} {진행}</p></div>
   </div>
 </section>
@@ -212,8 +234,8 @@ const DEF={
   flowN:'입금 확인 후 바로 작업을 시작합니다.',
   flowM:'중간 단계 확인 부탁드립니다. 수정 사항은 이 단계에서 말씀해 주세요.',
   flowF:'최종본 확인 부탁드립니다. 이상 없으시면 컨펌 부탁드려요.',
-  pay:'{인사}\n결제 요청드립니다.\n\n{항목목록}\n\n계좌: {계좌}\n{진행}',
-  send:'{인사}\n{진행}\n수정이나 문의는 편하게 말씀해 주세요.'
+  pays:[{n:'기본',t:'{인사}\n결제 요청드립니다.\n\n{항목목록}\n\n계좌: {계좌}\n{진행}'}],
+  sends:[{n:'기본',t:'{인사}\n{진행}\n수정이나 문의는 편하게 말씀해 주세요.'}]
 };
 const OLD_SEND='{인사}\n마음에 드셨으면 좋겠어요.\n수정이나 문의는 편하게 말씀해 주세요.';
 const $=id=>document.getElementById(id);
@@ -227,8 +249,15 @@ function norm(o){
   delete S.items;
   if(!Array.isArray(o.payGreets)&&Array.isArray(o.greets))S.payGreets=o.greets;
   delete S.greets;
+  if(!Array.isArray(o.pays))S.pays=typeof o.pay==='string'?[{n:'기본',t:o.pay}]:clone(DEF.pays);
+  delete S.pay;
+  S.pays=S.pays.filter(p=>p&&typeof p==='object').map(p=>({n:typeof p.n==='string'?p.n:'',t:typeof p.t==='string'?p.t:''}));
+  if(!S.pays.length)S.pays=clone(DEF.pays);
+  if(!Array.isArray(o.sends))S.sends=typeof o.send==='string'?[{n:'기본',t:o.send===OLD_SEND?DEF.sends[0].t:o.send}]:clone(DEF.sends);
+  delete S.send;
+  S.sends=S.sends.filter(p=>p&&typeof p==='object').map(p=>({n:typeof p.n==='string'?p.n:'',t:typeof p.t==='string'?p.t:''}));
+  if(!S.sends.length)S.sends=clone(DEF.sends);
   ['payGreets','sendGreets'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=clone(DEF[k]);S[k]=S[k].filter(g=>g&&typeof g==='object')});
-  if(S.send===OLD_SEND)S.send=DEF.send;
   S.tabs=S.tabs.filter(t=>t&&Array.isArray(t.items));
   if(!S.tabs.length)S.tabs=clone(DEF.tabs);
   S.tabs.forEach(t=>t.items.forEach(i=>{delete i.a;delete i.d;i.m=typeof i.m==='string'?i.m:''}));
@@ -238,7 +267,7 @@ function norm(o){
 }
 function load(){try{return norm(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return norm()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=load(),sel={},asel={},mode='pay',gi={pay:0,send:0},fi=0,fs=0,ct=0,view='home';
+let S=load(),sel={},asel={},mode='pay',gi={pay:0,send:0},fi=0,fs=0,ct=0,view='home',cur={pays:0,sends:0};
 const sg=v=>(v<0?'−':'+')+won(Math.abs(v)),ap=a=>(a>0?'+':'−')+Math.abs(a)+'%';
 
 function slide(el,dir){
@@ -286,6 +315,31 @@ const TG=tabs('greetSeg',()=>gi[mode],v=>{gi[mode]=v},()=>update());
 const TF=tabs('flowSeg',()=>fi,v=>{fi=v},()=>update());
 const TS=tabs('sflowSeg',()=>fs,v=>{fs=v},()=>update());
 const TW=tabs('wtabs',()=>ct,v=>{ct=v},d=>renderItems(d));
+const K=()=>mode==='pay'?'pays':'sends';
+const TM=tabs('tmSeg',()=>cur[K()],v=>{cur[K()]=v},()=>update());
+function tmEditor(k,id){
+  let e=0,armed=false;
+  const nm=$(id.name),tx=$(id.text),dl=$(id.del);
+  const names=()=>S[k].map(p=>({n:p.n||'(이름 없음)'}));
+  const rest=()=>{armed=false;dl.textContent='이 틀 삭제'};
+  const T=tabs(id.tabs,()=>e,v=>{e=v},()=>load());
+  function load(){const p=S[k][e];nm.value=p.n;tx.value=p.t;dl.hidden=S[k].length<2;rest()}
+  function fill(){if(e>=S[k].length)e=0;load();T.render(names())}
+  nm.oninput=()=>{S[k][e].n=nm.value;save();renderTm();T.render(names())};
+  tx.oninput=()=>{S[k][e].t=tx.value;save();update()};
+  $(id.add).onclick=()=>{S[k].push({n:'새 틀',t:S[k][e].t});e=S[k].length-1;save();fill();renderTm();update()};
+  dl.onclick=()=>{
+    if(S[k].length<2)return;
+    if(!armed){armed=true;dl.textContent='정말 삭제';setTimeout(()=>{if(armed)rest()},3000);return}
+    S[k].splice(e,1);
+    if(cur[k]===e)cur[k]=0;else if(cur[k]>e)cur[k]--;
+    e=Math.max(0,e-1);save();fill();renderTm();update();
+  };
+  return{T,fill,reset:()=>{e=0}};
+}
+const EP=tmEditor('pays',{tabs:'tmEdit',name:'tmName',text:'tPay',add:'tmAdd',del:'tmDel'});
+const ES=tmEditor('sends',{tabs:'tmEditS',name:'tmNameS',text:'tSend',add:'tmAddS',del:'tmDelS'});
+const TABS=[TG,TF,TS,TW,TM,EP.T,ES.T];
 const G=()=>mode==='pay'?S.payGreets:S.sendGreets;
 const SG=()=>{
   const L=G();if(gi[mode]>L.length)gi[mode]=0;
@@ -295,6 +349,12 @@ const SG=()=>{
 const SF=()=>TF.render([{n:'예약 진행'},{n:'바로 진행'}]);
 const SS=()=>TS.render([{n:'중간 확인'},{n:'최종 확인'}]);
 
+function renderTm(){
+  const k=K(),L=S[k];
+  if(cur[k]>=L.length)cur[k]=0;
+  $('tmWrap').hidden=L.length<2;
+  TM.render(L.map(p=>({n:p.n||'(이름 없음)'})));
+}
 function tabCnt(t){return S.tabs[t].items.reduce((a,_,i)=>a+(sel[t+':'+i]||0),0)}
 function renderTabs(){
   $('wtWrap').hidden=S.tabs.length<2;
@@ -340,6 +400,18 @@ function moneyInput(inp,val,onChange){
   };
 }
 let pf=null;
+const EASE='cubic-bezier(.2,.7,.2,1)';
+function flip(box,change){
+  const kids=[...box.children];
+  if(reduce()){change();return}
+  const first=new Map(kids.map(k=>[k,k.getBoundingClientRect().top]));
+  kids.forEach(k=>k.getAnimations().forEach(a=>a.cancel()));
+  change();
+  kids.forEach(k=>{
+    const dy=first.get(k)-k.getBoundingClientRect().top;
+    if(dy)k.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:240,easing:EASE});
+  });
+}
 function sortable(box,hsel,commit){
   const key=box.dataset.k||box.id;
   [...box.children].forEach((row,idx)=>{
@@ -347,9 +419,13 @@ function sortable(box,hsel,commit){
     h.onpointerdown=e=>{
       e.preventDefault();h.setPointerCapture(e.pointerId);row.classList.add('drag');
       const mv=ev=>{
-        const y=ev.clientY;let p=row.previousElementSibling,n=row.nextElementSibling;
-        while(p&&y<p.getBoundingClientRect().top+p.offsetHeight/2){box.insertBefore(p,row.nextSibling);p=row.previousElementSibling}
-        while(n&&y>n.getBoundingClientRect().top+n.offsetHeight/2){box.insertBefore(n,row);n=row.nextElementSibling}
+        const y=ev.clientY-box.getBoundingClientRect().top+box.offsetTop;let p=row.previousElementSibling,n=row.nextElementSibling;
+        const up=p&&y<p.offsetTop+p.offsetHeight/2,dn=n&&y>n.offsetTop+n.offsetHeight/2;
+        if(!up&&!dn)return;
+        flip(box,()=>{
+          while(p&&y<p.offsetTop+p.offsetHeight/2){box.insertBefore(p,row.nextSibling);p=row.previousElementSibling}
+          while(n&&y>n.offsetTop+n.offsetHeight/2){box.insertBefore(n,row);n=row.nextElementSibling}
+        });
       };
       const up=()=>{
         h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
@@ -363,7 +439,12 @@ function sortable(box,hsel,commit){
       const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!d)return;
       e.preventDefault();const j=idx+d,n=box.children.length;if(j<0||j>=n)return;
       const order=[...Array(n).keys()];[order[idx],order[j]]=[order[j],order[idx]];
+      const tops=[...box.children].map(r=>r.getBoundingClientRect().top);
       pf={k:key,i:j,sel:hsel};commit(order);
+      if(!reduce())[...box.children].forEach((r,k)=>{
+        const dy=tops[order[k]]-r.getBoundingClientRect().top;
+        if(dy)r.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:240,easing:EASE});
+      });
     };
   });
   if(pf&&pf.k===key){const r=box.children[pf.i],h=r&&r.querySelector(pf.sel);if(h)h.focus();pf=null}
@@ -451,7 +532,7 @@ function build(){
   }else list=rows.length?[[...rows.map(nm),...ad.map(x=>`${x.n} ${ap(x.a)}`)].join(', ')]:[];
   if($('oSum').checked&&rows.length)list.push(`합계 ${won(total)}`);
   const vars={'{인사}':(G()[gi[mode]]||{t:''}).t,'{닉네임}':nick,'{항목목록}':list.join('\n'),'{합계}':won(total),'{계좌}':S.account,'{진행}':mode==='pay'?(fi===0?S.flowR:S.flowN):(fs===0?S.flowM:S.flowF)};
-  let t=mode==='pay'?S.pay:S.send;
+  let t=(S[K()][cur[K()]]||S[K()][0]).t;
   for(const k in vars)t=t.split(k).join(vars[k]);
   const amts={};ad.forEach(x=>amts[x.i]=x.v);
   return{text:t.replace(/\n{3,}/g,'\n\n').trim(),total,amts};
@@ -476,7 +557,7 @@ function setMode(m){
   $('modeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
   $('payFold').classList.toggle('off',!pay);$('payFold').inert=!pay;
   $('sendFold').classList.toggle('off',pay);$('sendFold').inert=pay;
-  SG();
+  SG();renderTm();
   if(!reduce())[$('out'),$('greetSeg')].forEach(e=>e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'}));
   update();
 }
@@ -496,9 +577,16 @@ $('tadd').onclick=()=>{S.tabs.push({n:'새 탭',items:[]});struct()};
 $('pgadd').onclick=()=>{S.payGreets.push({n:'새 인사',t:'안녕하세요, {닉네임}님!'});save();renderGEdit();SG()};
 $('sgadd').onclick=()=>{S.sendGreets.push({n:'새 멘트',t:'{닉네임}님, 확인 부탁드립니다!'});save();renderGEdit();SG()};
 
-const bind=[['acc','account'],['fR','flowR'],['fN','flowN'],['fM','flowM'],['fF','flowF'],['tPay','pay'],['tSend','send']];
+const bind=[['acc','account'],['fR','flowR'],['fN','flowN'],['fM','flowM'],['fF','flowF']];
 function fillSettings(){bind.forEach(([id,k])=>$(id).value=S[k])}
 bind.forEach(([id,k])=>$(id).oninput=()=>{S[k]=$(id).value;save();update()});
+
+$('advBtn').onclick=()=>{
+  const open=$('advFold').classList.contains('off');
+  $('advFold').classList.toggle('off',!open);$('advFold').inert=!open;
+  $('advBtn').setAttribute('aria-expanded',open);$('advMk').textContent=open?'−':'+';
+  EP.T.move(false);
+};
 
 $('exp').onclick=()=>{
   const a=document.createElement('a');
@@ -531,7 +619,7 @@ function show(v){
     scrollTo(0,0);
     if(!reduce())(st?$('settings'):$('home')).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
   }
-  if(!st)[TG,TF,TS,TW].forEach(a=>a.move(false));
+  TABS.forEach(a=>a.move(false));
 }
 function route(){
   const m=/^#(pay|send)-settings$/.exec(location.hash);
@@ -541,14 +629,14 @@ $('menu').onclick=()=>{location.hash=view==='home'?mode+'-settings':''};
 addEventListener('hashchange',route);
 
 function init(){
-  gi={pay:0,send:0};fi=0;fs=0;
-  fillSettings();renderGEdit();renderTEdit();renderAEdit();renderTabs();renderItems();renderAdjs();
+  gi={pay:0,send:0};fi=0;fs=0;cur.pays=0;cur.sends=0;EP.reset();ES.reset();
+  fillSettings();EP.fill();ES.fill();renderGEdit();renderTEdit();renderAEdit();renderTabs();renderItems();renderAdjs();renderTm();
   SG();SF();SS();
   update();
 }
 init();route();
-addEventListener('resize',()=>[TG,TF,TS,TW].forEach(a=>a.move(false)));
-if(document.fonts)document.fonts.ready.then(()=>[TG,TF,TS,TW].forEach(a=>a.move(false)));
+addEventListener('resize',()=>TABS.forEach(a=>a.move(false)));
+if(document.fonts)document.fonts.ready.then(()=>TABS.forEach(a=>a.move(false)));
 </script>
 </body>
 </html>
