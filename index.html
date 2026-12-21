@@ -108,6 +108,14 @@ pre{white-space:pre-wrap;word-break:break-word;margin:0 0 4px;font:inherit;font-
 small.memo:empty{display:none}
 .link{text-decoration:underline;text-underline-offset:3px}
 .note{font-size:.78rem;color:var(--mut)}
+#sync{padding-bottom:40px}
+#sync .blk{margin-bottom:56px}
+#sync .lab{margin-bottom:12px}
+#sync .note{margin:0 0 14px;line-height:1.55}
+#sync input[type=text],#sync input[type=password]{background:var(--fld);border:0;padding:12px 14px;margin-bottom:10px}
+#sync .opts{margin:6px 0 16px}
+.sub{display:block;margin:12px 0 6px;font-size:.8rem;color:var(--mut)}
+.stat{min-height:1.5em;margin:14px 0 0;font-size:.85rem;line-height:1.5;color:var(--soft)}
 .fold{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),opacity .3s ease}
 .fold.off{grid-template-rows:0fr;opacity:0}
 .fold>.in{min-height:0;overflow:hidden;padding:4px;margin:-4px}
@@ -167,9 +175,10 @@ small.memo:empty{display:none}
   <button class="link" id="exp">백업 받기</button>
   <button class="link" id="imp">불러오기</button>
   <button class="link" id="rst">기본값으로</button>
+  <button class="link" id="syncBtn">저장 · 동기화</button>
 </div>
 <input type="file" id="file" accept="application/json" hidden>
-<p class="note" style="margin-top:20px">설정은 이 기기의 브라우저에만 저장되며 서버로 전송되지 않습니다.</p>
+<p class="note" style="margin-top:20px">설정은 이 기기의 브라우저에 저장돼요. 저장 · 동기화에서 직접 GitHub에 저장하기 전에는 어디로도 전송되지 않습니다.</p>
 </div>
 
 <section id="settings" hidden>
@@ -223,6 +232,45 @@ small.memo:empty{display:none}
       <textarea id="tSend" aria-label="멘트 틀 내용"></textarea>
       <div class="row tmbtns"><button class="addbtn" id="tmAddS">+ 틀 추가</button><button class="addbtn" id="tmDelS">이 틀 삭제</button></div>
       <p class="note">쓸 수 있는 자리표시: {인사} {닉네임} {진행}</p></div>
+  </div>
+</section>
+
+<section id="sync" hidden>
+  <h2 class="stitle">저장 / 동기화</h2>
+
+  <div class="blk">
+    <span class="lab">내 컴퓨터에 저장</span>
+    <p class="note" id="lNote"></p>
+    <div class="row">
+      <button class="addbtn" id="lSave">컴퓨터에 저장</button>
+      <button class="addbtn" id="lLoad">컴퓨터에서 불러오기</button>
+    </div>
+    <div class="row" id="lAgainRow" style="margin-top:8px" hidden><button class="addbtn" id="lAgain"></button></div>
+    <p class="stat" id="lMsg" role="status"></p>
+  </div>
+
+  <div class="blk">
+    <span class="lab">GitHub에 저장 / 불러오기</span>
+    <p class="note">설정을 GitHub <b>비공개</b> 저장소의 파일 하나로 저장해요. 토큰은 그 저장소 하나에만 Contents 읽기/쓰기 권한을 준 Fine-grained 토큰을 쓰세요.</p>
+    <label class="sub" for="ghTok">개인 액세스 토큰</label>
+    <input type="password" id="ghTok" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+    <label class="sub" for="ghRepo">저장소 (아이디/저장소이름)</label>
+    <input type="text" id="ghRepo" autocomplete="off" spellcheck="false" placeholder="내아이디/ment-maker-data">
+    <label class="sub" for="ghPath">파일 경로</label>
+    <input type="text" id="ghPath" autocomplete="off" spellcheck="false" placeholder="ment-maker.json">
+    <label class="sub" for="ghBr">브랜치 (비우면 기본 브랜치)</label>
+    <input type="text" id="ghBr" autocomplete="off" spellcheck="false" placeholder="main">
+    <div class="opts">
+      <label><input type="checkbox" id="ghRem" checked>이 기기에 토큰 기억</label>
+      <label><input type="checkbox" id="ghEx">계좌 정보는 올리지 않기</label>
+    </div>
+    <div class="row">
+      <button class="addbtn" id="ghSave">GitHub에 저장</button>
+      <button class="addbtn" id="ghLoad">GitHub에서 불러오기</button>
+    </div>
+    <p class="stat" id="gMsg" role="status"></p>
+    <button class="link" id="ghClr" style="margin-top:10px;font-size:.85rem">저장된 토큰 지우기</button>
+    <p class="note" style="margin-top:14px">토큰은 설정 백업 파일이나 GitHub에 올라가는 파일에는 들어가지 않아요. 기억하기를 켜면 이 브라우저(같은 주소의 사이트들이 공유하는 저장 공간)에 남으니 내 기기에서만 쓰세요.</p>
   </div>
 </section>
 </main>
@@ -627,22 +675,137 @@ function switchSet(d){
   slide(document.querySelector('.spage:not([hidden])'),d);
 }
 function show(v){
-  const was=view,st=v==='settings';view=v;
-  $('home').hidden=st;$('settings').hidden=!st;
+  const was=view,st=v==='settings',sy=v==='sync';view=v;
+  $('home').hidden=st||sy;$('settings').hidden=!st;$('sync').hidden=!sy;
   if(st)spage();
-  $('menu').textContent=st?'닫기 −':'설정 +';$('menu').setAttribute('aria-expanded',st);
+  if(sy)openSync();
+  $('menu').textContent=(st||sy)?'닫기 −':'설정 +';$('menu').setAttribute('aria-expanded',st||sy);
   if(was!==v){
     scrollTo(0,0);
-    if(!reduce())(st?$('settings'):$('home')).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+    if(!reduce())(st?$('settings'):sy?$('sync'):$('home')).animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
   }
   TABS.forEach(a=>a.move(false));
 }
 function route(){
+  if(location.hash==='#sync'){show('sync');return}
   const m=/^#(pay|send)-settings$/.exec(location.hash);
   if(m){if(m[1]!==mode)setMode(m[1]);show('settings')}else show('home');
 }
 $('menu').onclick=()=>{location.hash=view==='home'?mode+'-settings':''};
 addEventListener('hashchange',route);
+
+/* ===== 저장 / 동기화 ===== */
+const SYK='mentmaker.sync';
+const SY={repo:'',path:'ment-maker.json',branch:'',remember:true,excl:false};
+let tok='';
+try{const o=JSON.parse(localStorage.getItem(SYK)||'{}');tok=typeof o.token==='string'?o.token:'';delete o.token;Object.assign(SY,o)}catch(e){}
+function saveSY(){try{const o={...SY};if(SY.remember&&tok)o.token=tok;localStorage.setItem(SYK,JSON.stringify(o))}catch(e){}}
+const say=(id,t)=>{$(id).textContent=t};
+const clock=()=>new Date().toLocaleTimeString('ko-KR');
+const netErr=e=>e&&e.name==='TypeError'?'네트워크 오류예요. 연결을 확인해 주세요':(e&&e.message)||'알 수 없는 오류예요';
+function applyData(d){
+  if(!d||typeof d!=='object'||(!Array.isArray(d.tabs)&&!Array.isArray(d.items)))throw new Error('멘트메이커 설정 파일이 아니에요');
+  if(!('account' in d))d.account=S.account;
+  S=norm(d);save();sel={};asel={};ct=0;init();
+}
+function twice(btn,fn){
+  const label=btn.textContent;let armed=false,t;
+  btn.addEventListener('click',()=>{
+    if(!armed){armed=true;btn.textContent='정말 불러오기';t=setTimeout(()=>{armed=false;btn.textContent=label},3000);return}
+    clearTimeout(t);armed=false;btn.textContent=label;fn();
+  });
+}
+/* 내 컴퓨터 */
+const hasFS=!!(window.showSaveFilePicker&&window.showOpenFilePicker);
+const FT=[{description:'멘트메이커 설정',accept:{'application/json':['.json']}}];
+let fh=null;
+function paintLocal(){
+  $('lNote').textContent=hasFS?'저장 위치와 파일 이름을 직접 골라 JSON 파일로 저장해요. 한 번 고른 파일에는 바로 덮어쓸 수 있어요.':'이 브라우저는 저장 위치 선택을 지원하지 않아요(데스크톱 Chrome·Edge에서 가능). 대신 파일로 내려받고, 불러올 때는 그 파일을 골라 주세요.';
+  $('lAgainRow').hidden=!fh;$('lAgain').textContent=fh?`'${fh.name}'에 바로 저장`:'';
+}
+async function lWrite(h){
+  if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'&&await h.requestPermission({mode:'readwrite'})!=='granted')throw new Error('파일 쓰기 권한이 필요해요');
+  const w=await h.createWritable();await w.write(JSON.stringify(S,null,2));await w.close();
+  say('lMsg',`'${h.name}'에 저장했어요 · ${clock()}`);toast('저장했어요');
+}
+$('lSave').onclick=async()=>{
+  if(!hasFS){$('exp').click();say('lMsg','저장 위치 선택을 지원하지 않아 파일로 내려받았어요');return}
+  try{fh=await showSaveFilePicker({suggestedName:'ment-maker.json',types:FT});await lWrite(fh)}
+  catch(e){if(e.name!=='AbortError')say('lMsg','저장하지 못했어요: '+e.message)}
+  paintLocal();
+};
+$('lAgain').onclick=async()=>{try{await lWrite(fh)}catch(e){fh=null;say('lMsg','같은 파일에 저장하지 못했어요. 위치를 다시 선택해 주세요');paintLocal()}};
+twice($('lLoad'),async()=>{
+  if(!hasFS){$('file').click();return}
+  try{
+    const [h]=await showOpenFilePicker({types:FT});
+    applyData(JSON.parse(await (await h.getFile()).text()));
+    fh=h;say('lMsg',`'${h.name}'에서 불러왔어요 · ${clock()}`);toast('불러왔어요');
+  }catch(e){if(e.name!=='AbortError')say('lMsg',e instanceof SyntaxError?'JSON 파일 형식이 아니에요':netErr(e))}
+  paintLocal();
+});
+/* GitHub */
+const b64e=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function ghInfo(){
+  if(!tok)return{err:'토큰을 입력해 주세요'};
+  const m=/^(?:https?:\/\/github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec((SY.repo||'').trim());
+  if(!m)return{err:'저장소는 "아이디/저장소이름" 형식으로 적어 주세요'};
+  const path=(SY.path||'ment-maker.json').trim().replace(/^\/+/,'');
+  return{url:`https://api.github.com/repos/${m[1]}/${m[2]}/contents/${path.split('/').map(encodeURIComponent).join('/')}`,branch:(SY.branch||'').trim()};
+}
+const ghHead=()=>({Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+function ghErr(r){
+  if(r.status===401)return'토큰이 올바르지 않거나 만료됐어요';
+  if(r.status===403)return'권한이 없거나 요청 한도를 넘었어요. 토큰에 Contents 읽기/쓰기 권한이 있는지 확인하세요';
+  if(r.status===404)return'저장소나 경로를 찾을 수 없어요. 저장소 이름과 토큰의 접근 권한을 확인하세요';
+  if(r.status===409||r.status===422)return'다른 기기에서 먼저 저장했을 수 있어요. 먼저 불러온 뒤 다시 저장해 주세요';
+  return'GitHub 오류 ('+r.status+')';
+}
+async function ghGet(i){
+  const r=await fetch(i.url+(i.branch?'?ref='+encodeURIComponent(i.branch):''),{headers:ghHead(),cache:'no-store'});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error(ghErr(r));
+  const j=await r.json();
+  if(typeof j.content!=='string'||j.encoding!=='base64')throw new Error('파일을 읽을 수 없어요 (폴더이거나 1MB를 넘는 파일일 수 있어요)');
+  return{sha:j.sha,text:b64d(j.content)};
+}
+const busy=b=>{$('ghSave').disabled=b;$('ghLoad').disabled=b};
+$('ghSave').onclick=async()=>{
+  const i=ghInfo();if(i.err){say('gMsg',i.err);return}
+  busy(true);say('gMsg','저장하는 중…');
+  try{
+    const cur=await ghGet(i),o=clone(S);if(SY.excl)delete o.account;
+    const body={message:'멘트메이커 설정 저장',content:b64e(JSON.stringify(o,null,2))};
+    if(cur)body.sha=cur.sha;if(i.branch)body.branch=i.branch;
+    const r=await fetch(i.url,{method:'PUT',headers:{...ghHead(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error(ghErr(r));
+    say('gMsg','GitHub에 저장했어요 · '+clock());toast('GitHub에 저장했어요');
+  }catch(e){say('gMsg',netErr(e))}
+  busy(false);
+};
+twice($('ghLoad'),async()=>{
+  const i=ghInfo();if(i.err){say('gMsg',i.err);return}
+  busy(true);say('gMsg','불러오는 중…');
+  try{
+    const cur=await ghGet(i);
+    if(!cur)throw new Error('저장소에 아직 파일이 없어요. 먼저 저장해 주세요');
+    applyData(JSON.parse(cur.text));
+    say('gMsg','GitHub에서 불러왔어요 · '+clock());toast('불러왔어요');
+  }catch(e){say('gMsg',e instanceof SyntaxError?'파일 내용이 올바른 JSON이 아니에요':netErr(e))}
+  busy(false);
+});
+const syf=[['ghRepo','repo'],['ghPath','path'],['ghBr','branch']];
+function openSync(){
+  syf.forEach(([id,k])=>$(id).value=SY[k]||'');
+  $('ghTok').value=tok;$('ghRem').checked=SY.remember;$('ghEx').checked=SY.excl;paintLocal();
+}
+syf.forEach(([id,k])=>$(id).oninput=()=>{SY[k]=$(id).value.trim();saveSY()});
+$('ghTok').oninput=()=>{tok=$('ghTok').value.trim();saveSY()};
+$('ghRem').onchange=()=>{SY.remember=$('ghRem').checked;saveSY()};
+$('ghEx').onchange=()=>{SY.excl=$('ghEx').checked;saveSY()};
+$('ghClr').onclick=()=>{tok='';$('ghTok').value='';saveSY();say('gMsg','저장된 토큰을 지웠어요')};
+$('syncBtn').onclick=()=>{location.hash='sync'};
 
 const dm=matchMedia('(prefers-color-scheme: dark)');
 const curTheme=()=>document.documentElement.dataset.theme||(dm.matches?'dark':'light');
